@@ -1,476 +1,335 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101116">
-  <title>Study Buddy</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Buddy AI</title>
+  <script src="https://cloudflare.com"></script>
+  <script src="https://jsdelivr.net"></script>
+  <script src="https://cloudflare.com"></script>
   <style>
     :root {
-      color-scheme: dark;
-      --bg: #101116; --surface: #191b23; --soft: #222530;
-      --text: #f2f3f7; --muted: #a4a8b7; --accent: #a78bfa;
-      --border: #303340; --good: #53d6a0; --bad: #ff7777;
+      --primary: #4f46e5;
+      --accent: #f59e0b;
+      --text: #1e293b;
+      --muted: #64748b;
+      --card-bg: rgba(255, 255, 255, 0.94);
     }
-    * { box-sizing: border-box }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
-      margin: 0; min-height: 100vh; padding: 26px 14px 48px;
-      background: radial-gradient(ellipse at 50% -15%, #322653 0, transparent 42%), var(--bg);
-      color: var(--text); font: 16px/1.5 system-ui, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        linear-gradient(135deg, rgba(224, 242, 254, 0.88), rgba(254, 243, 199, 0.88)),
+        url('https://unsplash.com') center/cover fixed no-repeat;
+      padding: 16px;
     }
-    main { width: min(100%, 700px); margin: auto }
-    header { margin-bottom: 22px }
-    .eyebrow { color: var(--accent); font-size: .78rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; margin: 0 0 5px }
-    h1 { margin: 0; font-size: clamp(2rem, 8vw, 2.8rem); letter-spacing: -.05em; line-height: 1.1 }
-    .subtitle, .hint, .meta { color: var(--muted) }
-    .subtitle { margin: 9px 0 0 }
-    .card { margin: 15px 0; padding: 19px; border: 1px solid var(--border); border-radius: 17px; background: var(--surface) }
-    h2 { font-size: 1.05rem; margin: 0 0 13px }
-    label { font-weight: 650 }
-    input[type="password"], input[type="number"], select {
-      width: 100%; min-height: 44px; padding: 10px 12px; margin-top: 6px;
-      border: 1px solid var(--border); border-radius: 10px; background: #11131a;
-      color: var(--text); font: inherit;
+    .container { max-width: 680px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .brand h1 { margin: 0; font-size: 1.55rem; color: #1e1b4b; }
+    .brand p { margin: 3px 0 0; font-size: 0.85rem; color: #334155; font-weight: 500; }
+    .settings-btn {
+      background: var(--card-bg);
+      border: 1px solid #fff;
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      font-size: 1.25rem;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    input[type="checkbox"], input[type="radio"] { accent-color: var(--accent) }
-    button, summary { cursor: pointer }
-    button {
-      border: 0; border-radius: 11px; background: var(--accent); color: #171321;
-      font: inherit; font-weight: 750; padding: 12px 16px; min-height: 46px;
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(30, 41, 59, 0.08);
+      margin-bottom: 16px;
     }
-    button:hover:not(:disabled) { filter: brightness(1.08) }
-    button:disabled { opacity: .6; cursor: wait }
-    .wide { width: 100%; margin-top: 15px }
-    .upload {
-      display: grid; place-content: center; min-height: 140px; padding: 18px;
-      border: 1px dashed #55596b; border-radius: 13px; background: #14161e;
-      text-align: center; cursor: pointer;
+    .upload-box {
+      border: 2px dashed #6366f1;
+      border-radius: 14px;
+      padding: 24px 16px;
+      text-align: center;
+      background: rgba(238, 242, 255, 0.65);
+      cursor: pointer;
     }
-    .upload:hover { border-color: var(--accent) }
-    .upload span { display: block; color: var(--muted); font-size: .9rem; margin-top: 5px }
-    .upload input { position: absolute; width: 1px; height: 1px; opacity: 0 }
-    .hint, .meta, .status { font-size: .88rem; margin: 9px 0 0 }
-    .status { min-height: 1.4em; color: var(--muted) }
-    .status.error { color: var(--bad) }
-    .status.success { color: var(--good) }
-    .setting { display: flex; align-items: flex-start; gap: 10px; margin: 13px 0 }
-    .setting input { margin-top: 5px }
-    .setting span { font-weight: 600 }
-    .field { margin-top: 13px }
-    .tabs { display: flex; gap: 7px; overflow-x: auto; margin: 0 0 14px }
-    .tab {
-      flex: 1; min-width: max-content; min-height: 42px; padding: 9px 11px;
-      border: 1px solid var(--border); border-radius: 10px; background: var(--soft);
-      color: var(--text); font-size: .9rem;
+    .upload-icon { font-size: 2.1rem; margin-bottom: 6px; }
+    .file-status { margin-top: 10px; font-size: 0.9rem; font-weight: 600; color: var(--primary); word-break: break-word; }
+    .section-label { display: block; font-weight: 700; font-size: 0.95rem; margin: 18px 0 10px; color: #1e1b4b; }
+    .choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .choice-btn {
+      padding: 12px 10px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      background: #fff;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text);
+      cursor: pointer;
     }
-    .tab[aria-selected="true"] { border-color: var(--accent); color: var(--accent) }
-    .panel[hidden] { display: none }
-    .question, .practice-item { padding: 14px 0; border-top: 1px solid var(--border) }
-    .question:first-child, .practice-item:first-child { border-top: 0 }
-    .question h3, .practice-item h3 { margin: 0 0 10px; font-size: 1rem }
-    .option {
-      display: flex; align-items: flex-start; gap: 9px; margin: 8px 0;
-      padding: 10px 11px; border: 1px solid var(--border); border-radius: 10px;
-      background: var(--soft); cursor: pointer; font-weight: 450;
+    .choice-btn.active { border-color: var(--primary); background: #eef2ff; color: var(--primary); }
+    .generate-btn {
+      width: 100%;
+      margin-top: 18px;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
     }
-    .option input { margin-top: 4px }
-    .feedback { margin: 8px 0 0; color: var(--muted); font-size: .9rem }
-    .feedback.correct { color: var(--good) }
-    .feedback.incorrect { color: var(--bad) }
-    .score { text-align: center; font-weight: 750 }
+    .generate-btn:disabled { opacity: 0.6; }
+    .status-bar { margin-top: 12px; text-align: center; font-size: 0.9rem; color: #4338ca; font-weight: 600; }
+    .quiz-item { margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid #e2e8f0; }
+    .quiz-q { font-weight: 700; margin-bottom: 10px; }
+    .opt-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      background: #fff;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    .opt-btn.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; font-weight: 600; }
+    .opt-btn.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
     .flashcard {
-      display: grid; place-content: center; min-height: 210px; padding: 25px;
-      margin: 12px 0; border: 1px solid var(--border); border-radius: 15px;
-      background: var(--soft); text-align: center; cursor: pointer; user-select: none;
+      background: linear-gradient(135deg, #ffffff, #f8fafc);
+      border: 2px solid #c7d2fe;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      text-align: center;
     }
-    .flashcard:hover { border-color: var(--accent) }
-    .flashcard .side { color: var(--accent); font-size: .78rem; font-weight: 750; text-transform: uppercase; letter-spacing: .1em }
-    .flashcard p { font-size: 1.15rem; font-weight: 650 }
-    .controls { display: flex; align-items: center; justify-content: space-between; gap: 10px }
-    .controls button { min-width: 100px }
-    .controls span { color: var(--muted); font-size: .9rem }
-    textarea {
-      width: 100%; min-height: 80px; resize: vertical; padding: 10px;
-      border: 1px solid var(--border); border-radius: 9px; background: #11131a;
-      color: var(--text); font: inherit;
+    .flashcard small { color: var(--muted); display: block; margin-top: 8px; font-size: 0.78rem; }
+    .sheet-item { background: #f8fafc; padding: 12px; border-radius: 10px; margin-bottom: 10px; border-left: 4px solid var(--accent); }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
     }
-    .answer { color: var(--muted); font-size: .92rem }
-    @media (max-width: 440px) { body { padding: 20px 11px 35px } .card { padding: 15px } }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; border-radius: 16px; padding: 20px; width: 100%; max-width: 400px; }
+    .modal input { width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; margin: 10px 0 14px; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+    .btn-sec { padding: 10px 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font-weight: 600; }
+    .btn-pri { padding: 10px 14px; border-radius: 10px; border: none; background: var(--primary); color: #fff; font-weight: 600; }
   </style>
 </head>
 <body>
-<main>
-  <header>
-    <p class="eyebrow">Learn a little smarter</p>
-    <h1>Study Buddy</h1>
-    <p class="subtitle">Turn notes, documents, and images into study tools.</p>
-  </header>
-
-  <section class="card">
-    <details>
-      <summary>Advanced Settings</summary>
-      <div class="field">
-        <label for="api-key">Optional Groq API key</label>
-        <input id="api-key" type="password" placeholder="gsk_…" autocomplete="off">
-        <p class="hint">When provided, Groq is used instead of Pollinations. Stored in this browser’s local storage.</p>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>✨ Study Buddy</h1>
+        <p>Turn any notes into quizzes, cards &amp; practice sheets</p>
       </div>
-    </details>
-  </section>
-
-  <section class="card">
-    <h2>Study material</h2>
-    <label class="upload" for="file-input">
-      <strong>Tap to choose a file</strong>
-      <span>Text, code, PDF, DOCX, and images supported. Audio/video blocked.</span>
-      <input id="file-input" type="file" accept="*/*">
-    </label>
-    <p id="file-meta" class="meta">No file selected</p>
-
-    <label class="setting">
-      <input id="handwriting" type="checkbox">
-      <span>Handwritten document (OCR)</span>
-    </label>
-    <p class="hint">Enable for handwritten images or scanned PDFs. Clear, printed handwriting works best; cursive may not read accurately.</p>
-
-    <div class="field">
-      <label for="question-count">Quiz question count</label>
-      <select id="question-count">
-        <option value="5">5 questions</option>
-        <option value="10">10 questions</option>
-        <option value="20">20 questions</option>
-        <option value="custom">Custom</option>
-      </select>
-    </div>
-    <div class="field" id="custom-count-wrap" hidden>
-      <label for="custom-count">Custom number (1–50)</label>
-      <input id="custom-count" type="number" min="1" max="50" value="8">
-    </div>
-
-    <button id="generate" class="wide" type="button">Create study tools</button>
-    <p id="status" class="status" role="status" aria-live="polite"></p>
-  </section>
-
-  <section id="results" class="card" hidden>
-    <div class="tabs" role="tablist" aria-label="Study tools">
-      <button class="tab" role="tab" aria-selected="true" aria-controls="quiz-panel" id="quiz-tab">Interactive Quiz</button>
-      <button class="tab" role="tab" aria-selected="false" aria-controls="cards-panel" id="cards-tab">Flippable Flashcards</button>
-      <button class="tab" role="tab" aria-selected="false" aria-controls="practice-panel" id="practice-tab">Practice Paper</button>
-    </div>
-
-    <section class="panel" role="tabpanel" id="quiz-panel" aria-labelledby="quiz-tab">
-      <h2>Interactive Quiz</h2>
-      <div id="quiz"></div>
-      <button id="check-quiz" class="wide" type="button">Check answers</button>
-      <p id="quiz-score" class="score" aria-live="polite"></p>
-    </section>
-
-    <section class="panel" role="tabpanel" id="cards-panel" aria-labelledby="cards-tab" hidden>
-      <h2>Flippable Flashcards</h2>
-      <div id="flashcard" class="flashcard" role="button" tabindex="0" aria-label="Flip flashcard">
-        <div><span class="side">Question · tap to flip</span><p id="card-text"></p></div>
+      <button class="settings-btn" onclick="openSettings()" title="Settings">⚙️</button>
+    </header>
+    <div class="card">
+      <input type="file" id="fileInput" style="display:none" onchange="handleFile(event)" />
+      <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+        <div class="upload-icon">📚</div>
+        <strong>Tap here to upload your study file</strong>
+        <div style="font-size:0.82rem; color:#64748b; margin-top:4px;">Supports PDF, Images, Word (.docx), Text &amp; Notes (No Audio/Video)</div>
+        <div class="file-status" id="fileStatus">No file selected yet</div>
       </div>
-      <div class="controls">
-        <button id="prev-card" type="button">Previous</button>
-        <span id="card-count"></span>
-        <button id="next-card" type="button">Next</button>
+      <span class="section-label">What do you want to generate?</span>
+      <div class="choice-grid">
+        <button type="button" class="choice-btn active" data-mode="quiz" onclick="selectMode(this)">📝 Interactive Quiz</button>
+        <button type="button" class="choice-btn" data-mode="flashcards" onclick="selectMode(this)">🗂️ Flashcards</button>
+        <button type="button" class="choice-btn" data-mode="worksheet" onclick="selectMode(this)">📄 Practice Sheet</button>
+        <button type="button" class="choice-btn" data-mode="all" onclick="selectMode(this)">🚀 All Three</button>
       </div>
-    </section>
+      <button class="generate-btn" id="genBtn" onclick="generateMaterials()">Generate Study Materials</button>
+      <div class="status-bar" id="statusBar"></div>
+    </div>
+    <div id="outputArea"></div>
+  </div>
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h3 style="margin:0 0 6px;">⚙️ Optional API Settings</h3>
+      <p style="margin:0; font-size:0.85rem; color:#64748b;">Works for free without a key. Optionally add a Groq key for faster responses:</p>
+      <input type="password" id="groqKeyInput" placeholder="gsk_... (Optional)" />
+      <div class="modal-actions">
+        <button class="btn-sec" onclick="closeSettings()">Close</button>
+        <button class="btn-pri" onclick="saveSettings()">Save Key</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
+    let extractedText = '';
+    let selectedMode = 'quiz';
 
-    <section class="panel" role="tabpanel" id="practice-panel" aria-labelledby="practice-tab" hidden>
-      <h2>Practice Paper</h2>
-      <p class="hint">Write your answers first, then open the suggested answers to check your work.</p>
-      <div id="practice"></div>
-    </section>
-  </section>
-</main>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-<script>
-(() => {
-  const $ = selector => document.querySelector(selector);
-  const keyInput = $("#api-key");
-  const fileInput = $("#file-input");
-  const status = $("#status");
-  const results = $("#results");
-  const generateButton = $("#generate");
-  const MAX_CHARS = 24000;
-  let file = null;
-  let data = null;
-  let cardIndex = 0;
-  let showingAnswer = false;
-
-  keyInput.value = localStorage.getItem("studyBuddyGroqKey") || "";
-  keyInput.addEventListener("input", () => {
-    localStorage.setItem("studyBuddyGroqKey", keyInput.value.trim());
-  });
-
-  if (window.pdfjsLib) {
-    pdfjsLib.GlobalWorkerOptions.workerSrc =
-      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-  }
-
-  $("#question-count").addEventListener("change", event => {
-    $("#custom-count-wrap").hidden = event.target.value !== "custom";
-  });
-
-  function setStatus(message, type = "") {
-    status.textContent = message;
-    status.className = `status ${type}`.trim();
-  }
-
-  const blockedExt = /\.(mp3|mp4|wav|avi|mov)$/i;
-  const blockedMime = /^(audio|video)\//i;
-
-  fileInput.addEventListener("change", () => {
-    file = fileInput.files?.[0] || null;
-    results.hidden = true;
-
-    if (!file) {
-      $("#file-meta").textContent = "No file selected";
-      setStatus("");
-      return;
+    function openSettings() {
+      document.getElementById('groqKeyInput').value = localStorage.getItem('groq_api_key') || '';
+      document.getElementById('settingsModal').classList.add('open');
     }
-    if (blockedExt.test(file.name) || blockedMime.test(file.type)) {
-      fileInput.value = "";
-      file = null;
-      $("#file-meta").textContent = "No file selected";
-      setStatus("Audio and video files aren’t supported.", "error");
-      return;
+    function closeSettings() {
+      document.getElementById('settingsModal').classList.remove('open');
     }
-    $("#file-meta").textContent = `${file.name} · ${(file.size / 1024).toFixed(1)} KB`;
-    setStatus("");
-  });
+    function saveSettings() {
+      const val = document.getElementById('groqKeyInput').value.trim();
+      if (val) localStorage.setItem('groq_api_key', val);
+      else localStorage.removeItem('groq_api_key');
+      closeSettings();
+      alert('Settings saved!');
+    }
+    function selectMode(btn) {
+      document.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedMode = btn.dataset.mode;
+    }
 
-  async function recognizeImage(image) {
-    if (!window.Tesseract) throw new Error("OCR library failed to load. Check your internet connection.");
-    const result = await Tesseract.recognize(image, "eng", {
-      logger: message => {
-        if (message.status === "recognizing text") {
-          setStatus(`Reading image with OCR… ${Math.round((message.progress || 0) * 100)}%`);
+    async function handleFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const blocked = ['.mp3', '.mp4', '.wav', '.avi', '.mov', '.mkv', '.m4a', '.webm'];
+      const lower = file.name.toLowerCase();
+      if (blocked.some(ext => lower.endsWith(ext)) || file.type.startsWith('audio/') || file.type.startsWith('video/')) {
+        alert('Audio and video files are not allowed.');
+        e.target.value = '';
+        return;
+      }
+      const status = document.getElementById('fileStatus');
+      status.textContent = 'Reading "' + file.name + '"...';
+      extractedText = '';
+      try {
+        if (lower.endsWith('.pdf')) {
+          const buf = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+          let text = '';
+          for (let i = 1; i <= Math.min(pdf.numPages, 10); i++) {
+            const page = await pdf.getPage(i);
+            const content = await page.getTextContent();
+            text += content.items.map(item => item.str).join(' ') + '\n';
+          }
+          extractedText = text.trim();
+        } else if (file.type.startsWith('image/') || /\.(png|jpe?g|webp|bmp|gif)$/i.test(lower)) {
+          status.textContent = 'Scanning text from image...';
+          const res = await Tesseract.recognize(file, 'eng');
+          extractedText = res.data.text.trim();
+        } else if (lower.endsWith('.docx')) {
+          const buf = await file.arrayBuffer();
+          const res = await mammoth.extractRawText({ arrayBuffer: buf });
+          extractedText = res.value.trim();
+        } else {
+          extractedText = (await file.text()).trim();
         }
-      }
-    });
-    return result.data.text;
-  }
-
-  async function extractPdf(inputFile, useOcr) {
-    if (!window.pdfjsLib) throw new Error("PDF.js failed to load. Check your internet connection.");
-    const pdf = await pdfjsLib.getDocument({
-      data: new Uint8Array(await inputFile.arrayBuffer())
-    }).promise;
-
-    const pages = [];
-    for (let i = 1; i <= pdf.numPages; i++) {
-      setStatus(useOcr ? `Reading scanned PDF page ${i} of ${pdf.numPages}…` : `Reading PDF page ${i} of ${pdf.numPages}…`);
-      const page = await pdf.getPage(i);
-
-      if (useOcr) {
-        const viewport = page.getViewport({ scale: 2 });
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.ceil(viewport.width);
-        canvas.height = Math.ceil(viewport.height);
-        await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
-        pages.push(await recognizeImage(canvas));
-      } else {
-        const content = await page.getTextContent();
-        pages.push(content.items.map(item => item.str).join(" "));
+        status.textContent = extractedText
+          ? '✅ Ready: ' + file.name + ' (' + extractedText.length + ' chars)'
+          : '⚠️ No readable text found in "' + file.name + '".';
+      } catch (err) {
+        status.textContent = '❌ Could not read file. Try another document.';
       }
     }
-    return pages.join("\n");
-  }
 
-  async function extractText(inputFile) {
-    const name = inputFile.name.toLowerCase();
-    const handwritten = $("#handwriting").checked;
+    async function generateMaterials() {
+      if (!extractedText) { alert('Please upload a readable file first!'); return; }
+      const btn = document.getElementById('genBtn');
+      const status = document.getElementById('statusBar');
+      const output = document.getElementById('outputArea');
+      btn.disabled = true;
+      status.textContent = '✨ Creating your study materials...';
+      output.innerHTML = '';
 
-    if (inputFile.type.startsWith("image/") || /\.(png|jpe?g|gif|bmp|webp|tiff?)$/i.test(name)) {
-      setStatus("Reading image with OCR…");
-      return recognizeImage(inputFile);
-    }
+      const prompt = 'You are a helpful school tutor. Based ONLY on the notes below, return strictly valid JSON with no markdown formatting: {"quiz":[{"question":"...","options":["A","B","C","D"],"answerIndex":0}],"flashcards":[{"front":"...","back":"..."}],"worksheet":[{"question":"...","answer":"..."}]} Include 5 items in each array. Notes: ' + extractedText.slice(0, 6000);
 
-    if (name.endsWith(".pdf") || inputFile.type === "application/pdf") {
-      return extractPdf(inputFile, handwritten);
-    }
-
-    if (name.endsWith(".docx") ||
-        inputFile.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document") {
-      if (!window.mammoth) throw new Error("Mammoth.js failed to load. Check your internet connection.");
-      setStatus("Reading DOCX…");
-      const result = await mammoth.extractRawText({ arrayBuffer: await inputFile.arrayBuffer() });
-      return result.value;
-    }
-
-    const text = await inputFile.text();
-    if (text.includes("\u0000")) throw new Error("This file appears to be binary and can’t be read as text.");
-    return text;
-  }
-
-  function requestedQuestionCount() {
-    const choice = $("#question-count").value;
-    if (choice !== "custom") return Number(choice);
-    const count = Number($("#custom-count").value);
-    if (!Number.isInteger(count) || count < 1 || count > 50) {
-      throw new Error("Choose a custom quiz size from 1 to 50.");
-    }
-    return count;
-  }
-
-  function makePrompt(text, count) {
-    return `Create exactly ${count} multiple-choice quiz questions, 8 flashcards, and a practice paper with 10 questions based only on the study material. Return valid JSON only, in this format:
-{"quiz":[{"question":"...","options":["...","...","...","..."],"correctIndex":0,"explanation":"..."}],"flashcards":[{"front":"...","back":"..."}],"practice":[{"question":"...","answer":"..."}]}
-Each quiz question must have exactly 4 options and one correct answer. correctIndex is zero-based. Make the practice paper a mix of recall, explanation, and application questions where appropriate. Keep answers accurate and based on the source.
-STUDY MATERIAL:
-${text}`;
-  }
-
-  function parseJson(text) {
-    const cleaned = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
-    try { return JSON.parse(cleaned); }
-    catch {
-      const start = cleaned.indexOf("{"), end = cleaned.lastIndexOf("}");
-      if (start >= 0 && end > start) return JSON.parse(cleaned.slice(start, end + 1));
-      throw new Error("The AI response wasn’t valid JSON. Please try again.");
-    }
-  }
-
-  async function generateWithPollinations(prompt) {
-    // Best-effort legacy public endpoint; it may require a key or become unavailable.
-    const url = "https://text.pollinations.ai/" + encodeURIComponent(prompt) + "?model=openai";
-    const response = await fetch(url);
-    if (!response.ok) throw new Error(`Pollinations request failed (${response.status}).`);
-    return parseJson(await response.text());
-  }
-
-  async function generateWithGroq(prompt, apiKey) {
-    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "llama-3.3-70b-versatile",
-        temperature: 0.3,
-        response_format: { type: "json_object" },
-        messages: [{ role: "user", content: prompt }]
-      })
-    });
-    const body = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(body.error?.message || `Groq request failed (${response.status}).`);
-    return parseJson(body.choices?.[0]?.message?.content || "");
-  }
-
-  function validate(result, count) {
-    if (!Array.isArray(result.quiz) || result.quiz.length < count ||
-        !Array.isArray(result.flashcards) || !result.flashcards.length ||
-        !Array.isArray(result.practice) || !result.practice.length) {
-      throw new Error("The AI response was missing some study tools. Please generate again.");
-    }
-
-    result.quiz = result.quiz.slice(0, count).map(q => {
-      const index = Number(q.correctIndex);
-      if (!q.question || !Array.isArray(q.options) || q.options.length !== 4 ||
-          !Number.isInteger(index) || index < 0 || index > 3) {
-        throw new Error("The AI returned an invalid quiz. Please generate again.");
+      try {
+        const groqKey = localStorage.getItem('groq_api_key');
+        let rawReply = '';
+        if (groqKey) {
+          const resp = await fetch('https://groq.com', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + groqKey },
+            body: JSON.stringify({ model: 'llama-3.3-70b-versatile', messages: [{ role: 'user', content: prompt }], temperature: 0.4 })
+          });
+          const data = await resp.json();
+          if (!resp.ok) throw new Error(data.error?.message || 'Groq error');
+          rawReply = data.choices[0].message.content;
+        } else {
+          const resp = await fetch('https://pollinations.ai', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ messages: [{ role: 'user', content: prompt }], model: 'openai' })
+          });
+          if (!resp.ok) throw new Error('Free AI service busy, try again.');
+          rawReply = await resp.text();
+        }
+        const start = rawReply.indexOf('{');
+        const end = rawReply.lastIndexOf('}');
+        const parsed = JSON.parse(rawReply.slice(start, end + 1));
+        renderOutput(parsed);
+        status.textContent = '🎉 Done! Happy studying!';
+      } catch (err) {
+        status.textContent = '❌ ' + err.message;
+      } finally {
+        btn.disabled = false;
       }
-      q.correctIndex = index;
-      return q;
-    });
-
-    result.flashcards = result.flashcards.filter(card => card.front && card.back);
-    result.practice = result.practice.filter(item => item.question && item.answer);
-    if (!result.flashcards.length || !result.practice.length) {
-      throw new Error("The AI response did not include usable flashcards or practice questions.");
-    }
-    return result;
-  }
-
-  function renderQuiz() {
-    const container = $("#quiz");
-    container.replaceChildren();
-
-    data.quiz.forEach((question, i) => {
-      const section = document.createElement("section");
-      section.className = "question";
-      const heading = document.createElement("h3");
-      heading.textContent = `${i + 1}. ${question.question}`;
-      section.append(heading);
-
-      question.options.forEach((option, j) => {
-        const label = document.createElement("label");
-        label.className = "option";
-        const radio = document.createElement("input");
-        radio.type = "radio";
-        radio.name = `quiz-${i}`;
-        radio.value = j;
-        const text = document.createElement("span");
-        text.textContent = option;
-        label.append(radio, text);
-        section.append(label);
-      });
-
-      const feedback = document.createElement("p");
-      feedback.className = "feedback";
-      feedback.id = `feedback-${i}`;
-      section.append(feedback);
-      container.append(section);
-    });
-    $("#quiz-score").textContent = "";
-  }
-
-  function showCard() {
-    const card = data.flashcards[cardIndex];
-    $("#card-text").textContent = showingAnswer ? card.back : card.front;
-    $(".flashcard .side").textContent = showingAnswer ? "Answer · tap to flip" : "Question · tap to flip";
-    $("#card-count").textContent = `${cardIndex + 1} / ${data.flashcards.length}`;
-  }
-
-  function renderPractice() {
-    const container = $("#practice");
-    container.replaceChildren();
-
-    data.practice.forEach((item, i) => {
-      const section = document.createElement("section");
-      section.className = "practice-item";
-      const heading = document.createElement("h3");
-      heading.textContent = `${i + 1}. ${item.question}`;
-      const textarea = document.createElement("textarea");
-      textarea.setAttribute("aria-label", `Your answer to question ${i + 1}`);
-      textarea.placeholder = "Write your answer here…";
-
-      const details = document.createElement("details");
-      details.style.marginTop = "9px";
-      const summary = document.createElement("summary");
-      summary.textContent = "Show suggested answer";
-      const answer = document.createElement("p");
-      answer.className = "answer";
-      answer.textContent = item.answer;
-      details.append(summary, answer);
-      section.append(heading, textarea, details);
-      container.append(section);
-    });
-  }
-
-  generateButton.addEventListener("click", async () => {
-    if (!file) {
-      setStatus("Choose a study file first.", "error");
-      return;
     }
 
-    let count;
-    try {
-      count = requestedQuestionCount();
-    } catch (error) {
-      setStatus(error.message, "error");
-      return;
+    function renderOutput(data) {
+      const out = document.getElementById('outputArea');
+      let html = '';
+      if ((selectedMode === 'quiz' || selectedMode === 'all') && data.quiz) {
+        html += '<div class="card"><h2>📝 Interactive Quiz</h2>';
+        data.quiz.forEach((q, qi) => {
+          html += '<div class="quiz-item"><div class="quiz-q">' + (qi + 1) + '. ' + q.question + '</div>';
+          q.options.forEach((opt, oi) => {
+            html += '<button class="opt-btn" onclick="checkAns(this,' + (oi === q.answerIndex) + ')">' + opt + '</button>';
+          });
+          html += '</div>';
+        });
+        html += '</div>';
+      }
+      if ((selectedMode === 'flashcards' || selectedMode === 'all') && data.flashcards) {
+        html += '<div class="card"><h2>🗂️ Flashcards (Tap to Flip)</h2>';
+        data.flashcards.forEach(fc => {
+          const f = fc.front.replace(/"/g, '&quot;');
+          const b = fc.back.replace(/"/g, '&quot;');
+          html += '<div class="flashcard" data-front="' + f + '" data-back="' + b + '" data-flipped="false" onclick="flipCard(this)"><strong>' + fc.front + '</strong><small>Tap card to reveal answer</small></div>';
+        });
+        html += '</div>';
+      }
+      if ((selectedMode === 'worksheet' || selectedMode === 'all') && data.worksheet) {
+        html += '<div class="card"><h2>📄 Practice Worksheet</h2>';
+        data.worksheet.forEach((ws, wi) => {
+          html += '<div class="sheet-item"><div><strong>Q' + (wi + 1) + ':</strong> ' + ws.question + '</div><details style="margin-top:6px;color:#4338ca;"><summary>Show Answer</summary><div style="margin-top:4px;color:#1e293b;">' + ws.answer + '</div></details></div>';
+        });
+        html += '</div>';
+      }
+      out.innerHTML = html;
     }
 
-    generateButton.disabled = true;
-    generateButton.textContent = "Working…";
-    results.hidden = true;
+    function checkAns(btn, isCorrect) {
+      btn.parentElement.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+      btn.classList.add(isCorrect ? 'correct' : 'wrong');
+    }
 
-    try {
-      let text = (await extractText(file)).trim();
-      if (!text) throw new Error("No readable text was found in that file.");
-      if (text.length > MAX_CHARS) text = text.slice(0, MAX_CHARS);
-
-      const prompt = makePrompt(text,
+    function flipCard(card) {
+      const flipped = card.dataset.flipped === 'true';
+      card.dataset.flipped = (!flipped).toString();
+      card.innerHTML = flipped
+        ? '<strong>' + card.dataset.front + '</strong><small>Tap card to reveal answer</small>'
+        : '<strong style="color:#4338ca;">' + card.dataset.back + '</strong><small>Tap card to see question</small>';
+    }
+  </script>
+</body>
+</html>
