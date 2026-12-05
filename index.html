@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en">
 <head>
@@ -6,525 +5,429 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101116">
   <title>Study Buddy</title>
-
   <style>
     :root {
       color-scheme: dark;
-      --bg: #101116;
-      --surface: #191b23;
-      --surface-light: #222530;
-      --text: #f2f3f7;
-      --muted: #a4a8b7;
-      --accent: #a78bfa;
-      --accent-hover: #9272f0;
-      --border: #303340;
-      --success: #53d6a0;
-      --danger: #ff7777;
+      --bg: #101116; --surface: #191b23; --soft: #222530;
+      --text: #f2f3f7; --muted: #a4a8b7; --accent: #a78bfa;
+      --border: #303340; --good: #53d6a0; --bad: #ff7777;
     }
-
-    * { box-sizing: border-box; }
-
+    * { box-sizing: border-box }
     body {
-      margin: 0;
-      min-height: 100vh;
-      padding: 28px 16px 48px;
-      background:
-        radial-gradient(ellipse at 50% -15%, #322653 0, transparent 42%),
-        var(--bg);
-      color: var(--text);
-      font: 16px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0; min-height: 100vh; padding: 26px 14px 48px;
+      background: radial-gradient(ellipse at 50% -15%, #322653 0, transparent 42%), var(--bg);
+      color: var(--text); font: 16px/1.5 system-ui, sans-serif;
     }
-
-    .app {
-      width: min(100%, 680px);
-      margin: 0 auto;
+    main { width: min(100%, 700px); margin: auto }
+    header { margin-bottom: 22px }
+    .eyebrow { color: var(--accent); font-size: .78rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; margin: 0 0 5px }
+    h1 { margin: 0; font-size: clamp(2rem, 8vw, 2.8rem); letter-spacing: -.05em; line-height: 1.1 }
+    .subtitle, .hint, .meta { color: var(--muted) }
+    .subtitle { margin: 9px 0 0 }
+    .card { margin: 15px 0; padding: 19px; border: 1px solid var(--border); border-radius: 17px; background: var(--surface) }
+    h2 { font-size: 1.05rem; margin: 0 0 13px }
+    label { font-weight: 650 }
+    input[type="password"] {
+      width: 100%; min-height: 46px; padding: 11px 13px; margin-top: 7px;
+      border: 1px solid var(--border); border-radius: 11px; background: #11131a;
+      color: var(--text); font: inherit;
     }
-
-    header { margin-bottom: 24px; }
-
-    .eyebrow {
-      margin: 0 0 6px;
-      color: var(--accent);
-      font-size: .78rem;
-      font-weight: 750;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: clamp(2rem, 8vw, 2.8rem);
-      letter-spacing: -.05em;
-      line-height: 1.1;
-    }
-
-    .subtitle {
-      margin: 10px 0 0;
-      color: var(--muted);
-    }
-
-    .card {
-      margin: 16px 0;
-      padding: 20px;
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      background: color-mix(in srgb, var(--surface) 94%, transparent);
-      box-shadow: 0 12px 36px #00000020;
-    }
-
-    h2 {
-      margin: 0 0 14px;
-      font-size: 1.05rem;
-    }
-
-    label {
-      display: block;
-      margin-bottom: 7px;
-      font-weight: 650;
-    }
-
-    input[type="password"],
-    input[type="text"] {
-      width: 100%;
-      min-height: 48px;
-      padding: 12px 14px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      outline: none;
-      background: #11131a;
-      color: var(--text);
-      font: inherit;
-    }
-
-    input:focus-visible,
-    button:focus-visible,
-    .upload:focus-within {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-
-    .hint, .file-meta {
-      margin: 8px 0 0;
-      color: var(--muted);
-      font-size: .88rem;
-    }
-
-    .upload {
-      display: grid;
-      min-height: 150px;
-      place-content: center;
-      padding: 20px;
-      border: 1px dashed #55596b;
-      border-radius: 14px;
-      background: #14161e;
-      text-align: center;
-      cursor: pointer;
-    }
-
-    .upload:hover { border-color: var(--accent); }
-    .upload strong { font-size: 1.02rem; }
-    .upload span { margin-top: 5px; color: var(--muted); font-size: .9rem; }
-    .upload input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-
+    button, summary { cursor: pointer }
     button {
-      width: 100%;
-      min-height: 48px;
-      margin-top: 16px;
-      padding: 12px 16px;
-      border: 0;
-      border-radius: 12px;
-      background: var(--accent);
-      color: #171321;
-      font: inherit;
-      font-weight: 750;
-      cursor: pointer;
-      transition: background .15s, transform .15s, opacity .15s;
+      border: 0; border-radius: 11px; background: var(--accent); color: #171321;
+      font: inherit; font-weight: 750; padding: 12px 16px; min-height: 46px;
     }
-
-    button:hover:not(:disabled) {
-      background: var(--accent-hover);
-      transform: translateY(-1px);
+    button:hover:not(:disabled) { filter: brightness(1.08) }
+    button:disabled { opacity: .6; cursor: wait }
+    .wide { width: 100%; margin-top: 15px }
+    .upload {
+      display: grid; place-content: center; min-height: 140px; padding: 18px;
+      border: 1px dashed #55596b; border-radius: 13px; background: #14161e;
+      text-align: center; cursor: pointer;
     }
-
-    button:disabled { opacity: .6; cursor: wait; }
-
-    .status {
-      min-height: 1.5em;
-      margin: 12px 0 0;
-      color: var(--muted);
-      font-size: .9rem;
+    .upload:hover { border-color: var(--accent) }
+    .upload span { display: block; color: var(--muted); font-size: .9rem; margin-top: 5px }
+    .upload input { position: absolute; width: 1px; height: 1px; opacity: 0 }
+    .hint, .meta, .status { font-size: .88rem; margin: 9px 0 0 }
+    .status { min-height: 1.4em; color: var(--muted) }
+    .status.error { color: var(--bad) }
+    .status.success { color: var(--good) }
+    details summary { font-weight: 700 }
+    details[open] summary { margin-bottom: 12px }
+    .tabs { display: flex; gap: 7px; overflow-x: auto; margin: 0 0 14px }
+    .tab {
+      flex: 1; min-width: max-content; min-height: 42px; padding: 9px 11px;
+      border: 1px solid var(--border); border-radius: 10px; background: var(--soft);
+      color: var(--text); font-size: .9rem;
     }
-
-    .status.error { color: var(--danger); }
-    .status.success { color: var(--success); }
-
-    .quiz-question {
-      padding: 16px 0;
-      border-top: 1px solid var(--border);
-    }
-
-    .quiz-question:first-of-type { border-top: 0; }
-    .quiz-question h3 { margin: 0 0 12px; font-size: 1rem; }
-
+    .tab[aria-selected="true"] { border-color: var(--accent); color: var(--accent) }
+    .panel[hidden] { display: none }
+    .question, .practice-item { padding: 14px 0; border-top: 1px solid var(--border) }
+    .question:first-child, .practice-item:first-child { border-top: 0 }
+    .question h3, .practice-item h3 { margin: 0 0 10px; font-size: 1rem }
     .option {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      margin: 8px 0;
-      padding: 11px 12px;
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      background: var(--surface-light);
-      cursor: pointer;
-      font-weight: 450;
+      display: flex; align-items: flex-start; gap: 9px; margin: 8px 0;
+      padding: 10px 11px; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--soft); cursor: pointer; font-weight: 450;
     }
-
-    .option:has(input:checked) { border-color: var(--accent); }
-    .option input { margin-top: 4px; accent-color: var(--accent); }
-
-    .feedback {
-      margin: 10px 0 0;
-      color: var(--muted);
-      font-size: .9rem;
+    .option input { margin-top: 4px; accent-color: var(--accent) }
+    .feedback { margin: 8px 0 0; color: var(--muted); font-size: .9rem }
+    .feedback.correct { color: var(--good) }
+    .feedback.incorrect { color: var(--bad) }
+    .score { text-align: center; font-weight: 750 }
+    .flashcard {
+      display: grid; place-content: center; min-height: 210px; padding: 25px;
+      margin: 12px 0; border: 1px solid var(--border); border-radius: 15px;
+      background: var(--soft); text-align: center; cursor: pointer;
+      user-select: none; transition: transform .18s, border-color .18s;
     }
-
-    .feedback.correct { color: var(--success); }
-    .feedback.incorrect { color: var(--danger); }
-
-    .score {
-      margin: 16px 0 0;
-      font-weight: 700;
-      text-align: center;
+    .flashcard:hover { border-color: var(--accent) }
+    .flashcard .side { color: var(--accent); font-size: .78rem; font-weight: 750; text-transform: uppercase; letter-spacing: .1em }
+    .flashcard p { font-size: 1.15rem; font-weight: 650 }
+    .controls { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+    .controls button { min-width: 100px }
+    .controls span { color: var(--muted); font-size: .9rem }
+    textarea {
+      width: 100%; min-height: 80px; resize: vertical; padding: 10px;
+      border: 1px solid var(--border); border-radius: 9px; background: #11131a;
+      color: var(--text); font: inherit;
     }
-
-    .hidden { display: none; }
-
-    @media (max-width: 420px) {
-      body { padding: 22px 12px 36px; }
-      .card { padding: 16px; }
-    }
+    .answer { color: var(--muted); font-size: .92rem }
+    @media (max-width: 440px) { body { padding: 20px 11px 35px } .card { padding: 15px } }
   </style>
 </head>
-
 <body>
-  <main class="app">
-    <header>
-      <p class="eyebrow">Learn a little smarter</p>
-      <h1>Study Buddy</h1>
-      <p class="subtitle">Turn your notes into a quick practice quiz.</p>
-    </header>
+<main>
+  <header>
+    <p class="eyebrow">Learn a little smarter</p>
+    <h1>Study Buddy</h1>
+    <p class="subtitle">Turn notes, documents, and images into study tools.</p>
+  </header>
 
-    <section class="card" aria-labelledby="key-heading">
-      <h2 id="key-heading">Groq API key</h2>
-      <label for="api-key">Your API key</label>
+  <section class="card">
+    <details>
+      <summary>Advanced Settings</summary>
+      <label for="api-key">Optional Groq API key</label>
       <input id="api-key" type="password" placeholder="gsk_…" autocomplete="off">
-      <p class="hint">Saved only in this browser’s local storage. Don’t use a personal key on a shared device.</p>
-    </section>
+      <p class="hint">If provided, Groq is used instead of Pollinations. Stored in this browser’s local storage.</p>
+    </details>
+  </section>
 
-    <section class="card" aria-labelledby="upload-heading">
-      <h2 id="upload-heading">Choose your study material</h2>
-      <label class="upload" for="file-input">
-        <strong>Tap to choose a file</strong>
-        <span>.txt or .pdf only · Audio and video files aren’t supported</span>
-        <input id="file-input" type="file" accept=".txt,.pdf, text/plain, application/pdf">
-      </label>
-      <p id="file-meta" class="file-meta">No file selected</p>
-      <button id="generate" type="button">Generate Quiz</button>
-      <p id="status" class="status" role="status" aria-live="polite"></p>
-    </section>
+  <section class="card">
+    <h2>Study material</h2>
+    <label class="upload" for="file-input">
+      <strong>Tap to choose a file</strong>
+      <span>Text, code, PDF, DOCX, and images supported. Audio/video blocked.</span>
+      <input id="file-input" type="file" accept="*/*">
+    </label>
+    <p id="file-meta" class="meta">No file selected</p>
+    <button id="generate" class="wide" type="button">Create study tools</button>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+  </section>
 
-    <section id="quiz-card" class="card hidden" aria-labelledby="quiz-heading">
-      <h2 id="quiz-heading">Your quiz</h2>
+  <section id="results" class="card" hidden>
+    <div class="tabs" role="tablist" aria-label="Study tools">
+      <button class="tab" role="tab" aria-selected="true" aria-controls="quiz-panel" id="quiz-tab">Interactive Quiz</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="cards-panel" id="cards-tab">Flippable Flashcards</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="practice-panel" id="practice-tab">Practice Sheet</button>
+    </div>
+
+    <section class="panel" role="tabpanel" id="quiz-panel" aria-labelledby="quiz-tab">
+      <h2>Interactive Quiz</h2>
       <div id="quiz"></div>
-      <button id="check-answers" type="button">Check answers</button>
-      <p id="score" class="score" aria-live="polite"></p>
+      <button id="check-quiz" class="wide" type="button">Check answers</button>
+      <p id="quiz-score" class="score" aria-live="polite"></p>
     </section>
-  </main>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script>
-    (() => {
-      const MODEL = "llama-3.3-70b-versatile";
-      const MAX_TEXT_CHARS = 30000;
+    <section class="panel" role="tabpanel" id="cards-panel" aria-labelledby="cards-tab" hidden>
+      <h2>Flippable Flashcards</h2>
+      <div id="flashcard" class="flashcard" role="button" tabindex="0" aria-label="Flip flashcard">
+        <div><span class="side">Question · tap to flip</span><p id="card-text"></p></div>
+      </div>
+      <div class="controls">
+        <button id="prev-card" type="button">Previous</button>
+        <span id="card-count"></span>
+        <button id="next-card" type="button">Next</button>
+      </div>
+    </section>
 
-      const keyInput = document.querySelector("#api-key");
-      const fileInput = document.querySelector("#file-input");
-      const fileMeta = document.querySelector("#file-meta");
-      const generateButton = document.querySelector("#generate");
-      const status = document.querySelector("#status");
-      const quizCard = document.querySelector("#quiz-card");
-      const quizContainer = document.querySelector("#quiz");
-      const checkButton = document.querySelector("#check-answers");
-      const scoreDisplay = document.querySelector("#score");
+    <section class="panel" role="tabpanel" id="practice-panel" aria-labelledby="practice-tab" hidden>
+      <h2>Practice Sheet</h2>
+      <div id="practice"></div>
+    </section>
+  </section>
+</main>
 
-      let selectedFile = null;
-      let currentQuiz = [];
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+(() => {
+  const $ = selector => document.querySelector(selector);
+  const keyInput = $("#api-key"), fileInput = $("#file-input");
+  const fileMeta = $("#file-meta"), status = $("#status");
+  const generateButton = $("#generate"), results = $("#results");
+  const MAX_CHARS = 24000;
+  let file = null, data = null, cardIndex = 0, showingAnswer = false;
 
-      keyInput.value = localStorage.getItem("studyBuddyGroqKey") || "";
-      keyInput.addEventListener("input", () => {
-        localStorage.setItem("studyBuddyGroqKey", keyInput.value.trim());
+  keyInput.value = localStorage.getItem("studyBuddyGroqKey") || "";
+  keyInput.addEventListener("input", () => localStorage.setItem("studyBuddyGroqKey", keyInput.value.trim()));
+
+  if (window.pdfjsLib) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  }
+
+  function setStatus(message, type = "") {
+    status.textContent = message;
+    status.className = `status ${type}`.trim();
+  }
+
+  const blockedExt = /\.(mp3|mp4|wav|avi|mov)$/i;
+  const blockedMime = /^(audio|video)\//i;
+
+  fileInput.addEventListener("change", () => {
+    file = fileInput.files?.[0] || null;
+    results.hidden = true;
+    if (!file) {
+      fileMeta.textContent = "No file selected";
+      setStatus("");
+      return;
+    }
+    if (blockedExt.test(file.name) || blockedMime.test(file.type)) {
+      fileInput.value = "";
+      file = null;
+      fileMeta.textContent = "No file selected";
+      setStatus("Audio and video files aren’t supported.", "error");
+      return;
+    }
+    fileMeta.textContent = `${file.name} · ${(file.size / 1024).toFixed(1)} KB`;
+    setStatus("");
+  });
+
+  async function extractText(inputFile) {
+    const name = inputFile.name.toLowerCase();
+    if (inputFile.type.startsWith("image/") || /\.(png|jpe?g|gif|bmp|webp|tiff?)$/i.test(name)) {
+      if (!window.Tesseract) throw new Error("OCR library failed to load. Check your internet connection.");
+      setStatus("Reading text in the image with OCR…");
+      const result = await Tesseract.recognize(inputFile, "eng");
+      return result.data.text;
+    }
+
+    if (name.endsWith(".pdf") || inputFile.type === "application/pdf") {
+      if (!window.pdfjsLib) throw new Error("PDF.js failed to load. Check your internet connection.");
+      setStatus("Reading PDF…");
+      const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await inputFile.arrayBuffer()) }).promise;
+      const pages = [];
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        pages.push(content.items.map(item => item.str).join(" "));
+      }
+      return pages.join("\n");
+    }
+
+    if (name.endsWith(".docx") ||
+        inputFile.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document") {
+      if (!window.mammoth) throw new Error("Mammoth.js failed to load. Check your internet connection.");
+      setStatus("Reading DOCX…");
+      const result = await mammoth.extractRawText({ arrayBuffer: await inputFile.arrayBuffer() });
+      return result.value;
+    }
+
+    // Treat other non-media files as text or source code.
+    const text = await inputFile.text();
+    if (text.includes("\u0000")) throw new Error("This file appears to be binary and can’t be read as text.");
+    return text;
+  }
+
+  const promptFor = text => `Create exactly 5 multiple-choice quiz questions, 6 flashcards, and 5 practice-sheet questions based only on the study material. Return valid JSON only, in this format:
+{"quiz":[{"question":"...","options":["...","...","...","..."],"correctIndex":0,"explanation":"..."}],"flashcards":[{"front":"...","back":"..."}],"practice":[{"question":"...","answer":"..."}]}
+correctIndex is zero-based. Keep questions and answers clear and useful.
+STUDY MATERIAL:
+${text}`;
+
+  function parseJson(text) {
+    const cleaned = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+    try { return JSON.parse(cleaned); }
+    catch {
+      const start = cleaned.indexOf("{"), end = cleaned.lastIndexOf("}");
+      if (start >= 0 && end > start) return JSON.parse(cleaned.slice(start, end + 1));
+      throw new Error("The AI response wasn’t valid JSON. Please try again.");
+    }
+  }
+
+  async function generateWithPollinations(prompt) {
+    // Legacy public text endpoint; no key is sent.
+    const url = "https://text.pollinations.ai/" + encodeURIComponent(prompt) + "?model=openai";
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`Pollinations request failed (${response.status}).`);
+    return parseJson(await response.text());
+  }
+
+  async function generateWithGroq(prompt, apiKey) {
+    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "llama-3.3-70b-versatile",
+        temperature: 0.3,
+        response_format: { type: "json_object" },
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error?.message || `Groq request failed (${response.status}).`);
+    return parseJson(body.choices?.[0]?.message?.content || "");
+  }
+
+  function validate(result) {
+    if (!Array.isArray(result.quiz) || result.quiz.length < 5 ||
+        !Array.isArray(result.flashcards) || !result.flashcards.length ||
+        !Array.isArray(result.practice) || !result.practice.length) {
+      throw new Error("The AI response was missing some study tools. Please generate again.");
+    }
+    result.quiz = result.quiz.slice(0, 5).map(q => {
+      if (!q.question || !Array.isArray(q.options) || q.options.length !== 4 ||
+          !Number.isInteger(Number(q.correctIndex)) || q.correctIndex < 0 || q.correctIndex > 3) {
+        throw new Error("The AI returned an invalid quiz. Please generate again.");
+      }
+      return q;
+    });
+    return result;
+  }
+
+  function renderQuiz() {
+    const container = $("#quiz");
+    container.replaceChildren();
+    data.quiz.forEach((q, i) => {
+      const section = document.createElement("section");
+      section.className = "question";
+      const heading = document.createElement("h3");
+      heading.textContent = `${i + 1}. ${q.question}`;
+      section.append(heading);
+      q.options.forEach((option, j) => {
+        const label = document.createElement("label");
+        label.className = "option";
+        const radio = document.createElement("input");
+        radio.type = "radio"; radio.name = `quiz-${i}`; radio.value = j;
+        const text = document.createElement("span");
+        text.textContent = option;
+        label.append(radio, text);
+        section.append(label);
       });
+      const feedback = document.createElement("p");
+      feedback.className = "feedback"; feedback.id = `feedback-${i}`;
+      section.append(feedback);
+      container.append(section);
+    });
+    $("#quiz-score").textContent = "";
+  }
 
-      if (window.pdfjsLib) {
-        pdfjsLib.GlobalWorkerOptions.workerSrc =
-          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  function showCard() {
+    const card = data.flashcards[cardIndex];
+    $("#card-text").textContent = showingAnswer ? card.back : card.front;
+    $(".flashcard .side").textContent = showingAnswer ? "Answer · tap to flip" : "Question · tap to flip";
+    $("#card-count").textContent = `${cardIndex + 1} / ${data.flashcards.length}`;
+  }
+
+  function renderPractice() {
+    const container = $("#practice");
+    container.replaceChildren();
+    data.practice.forEach((item, i) => {
+      const section = document.createElement("section");
+      section.className = "practice-item";
+      const heading = document.createElement("h3");
+      heading.textContent = `${i + 1}. ${item.question}`;
+      const textarea = document.createElement("textarea");
+      textarea.setAttribute("aria-label", `Your answer to question ${i + 1}`);
+      textarea.placeholder = "Write your answer here…";
+      const details = document.createElement("details");
+      details.style.marginTop = "9px";
+      const summary = document.createElement("summary");
+      summary.textContent = "Show suggested answer";
+      const answer = document.createElement("p");
+      answer.className = "answer";
+      answer.textContent = item.answer;
+      details.append(summary, answer);
+      section.append(heading, textarea, details);
+      container.append(section);
+    });
+  }
+
+  generateButton.addEventListener("click", async () => {
+    if (!file) return setStatus("Choose a study file first.", "error");
+    generateButton.disabled = true;
+    generateButton.textContent = "Working…";
+    results.hidden = true;
+
+    try {
+      let text = (await extractText(file)).trim();
+      if (!text) throw new Error("No readable text was found in that file.");
+      if (text.length > MAX_CHARS) text = text.slice(0, MAX_CHARS);
+
+      const prompt = promptFor(text);
+      const apiKey = keyInput.value.trim();
+      setStatus(apiKey ? "Generating with Groq…" : "Generating with Pollinations…");
+
+      data = validate(apiKey ? await generateWithGroq(prompt, apiKey) : await generateWithPollinations(prompt));
+      renderQuiz();
+      cardIndex = 0; showingAnswer = false;
+      showCard();
+      renderPractice();
+      results.hidden = false;
+      setStatus("Your study tools are ready.", "success");
+      results.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (error) {
+      setStatus(error.message || "Something went wrong. Please try again.", "error");
+    } finally {
+      generateButton.disabled = false;
+      generateButton.textContent = "Create study tools";
+    }
+  });
+
+  $("#check-quiz").addEventListener("click", () => {
+    if (!data) return;
+    let score = 0;
+    data.quiz.forEach((q, i) => {
+      const selected = document.querySelector(`input[name="quiz-${i}"]:checked`);
+      const feedback = $(`#feedback-${i}`);
+      if (!selected) {
+        feedback.className = "feedback";
+        feedback.textContent = "Choose an answer to see the result.";
+        return;
       }
+      const correct = Number(selected.value) === Number(q.correctIndex);
+      if (correct) score++;
+      feedback.className = `feedback ${correct ? "correct" : "incorrect"}`;
+      feedback.textContent = `${correct ? "Correct!" : `Correct answer: ${q.options[q.correctIndex]}.`} ${q.explanation || ""}`;
+    });
+    $("#quiz-score").textContent = `Score: ${score} / ${data.quiz.length}`;
+  });
 
-      function setStatus(message, type = "") {
-        status.textContent = message;
-        status.className = `status ${type}`.trim();
-      }
+  function flip() { showingAnswer = !showingAnswer; showCard(); }
+  $("#flashcard").addEventListener("click", flip);
+  $("#flashcard").addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") { event.preventDefault(); flip(); }
+  });
+  $("#prev-card").addEventListener("click", () => {
+    if (!data) return;
+    cardIndex = (cardIndex - 1 + data.flashcards.length) % data.flashcards.length;
+    showingAnswer = false; showCard();
+  });
+  $("#next-card").addEventListener("click", () => {
+    if (!data) return;
+    cardIndex = (cardIndex + 1) % data.flashcards.length;
+    showingAnswer = false; showCard();
+  });
 
-      function isAllowedFile(file) {
-        const name = file.name.toLowerCase();
-        if (/\.(mp3|mp4)$/i.test(name)) return false;
-        return /\.(txt|pdf)$/i.test(name);
-      }
-
-      fileInput.addEventListener("change", () => {
-        const file = fileInput.files && fileInput.files[0];
-        selectedFile = null;
-        quizCard.classList.add("hidden");
-        scoreDisplay.textContent = "";
-
-        if (!file) {
-          fileMeta.textContent = "No file selected";
-          setStatus("");
-          return;
-        }
-
-        if (!isAllowedFile(file)) {
-          fileInput.value = "";
-          fileMeta.textContent = "No file selected";
-          setStatus("Please choose a .txt or .pdf file. Audio and video files are blocked.", "error");
-          return;
-        }
-
-        selectedFile = file;
-        fileMeta.textContent = `${file.name} · ${(file.size / 1024).toFixed(1)} KB`;
-        setStatus("");
-      });
-
-      async function extractText(file) {
-        if (/\.txt$/i.test(file.name)) {
-          return await file.text();
-        }
-
-        if (!window.pdfjsLib) {
-          throw new Error("PDF.js could not load. Check your internet connection and try again.");
-        }
-
-        const data = new Uint8Array(await file.arrayBuffer());
-        const pdf = await pdfjsLib.getDocument({ data }).promise;
-        const pages = [];
-
-        for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
-          const page = await pdf.getPage(pageNumber);
-          const content = await page.getTextContent();
-          pages.push(content.items.map(item => item.str).join(" "));
-        }
-
-        return pages.join("\n");
-      }
-
-      function parseModelJson(content) {
-        const cleaned = content
-          .trim()
-          .replace(/^```(?:json)?\s*/i, "")
-          .replace(/\s*```$/, "");
-        return JSON.parse(cleaned);
-      }
-
-      function normalizeQuiz(data) {
-        if (!data || !Array.isArray(data.questions)) {
-          throw new Error("The AI response didn’t contain a quiz. Please try again.");
-        }
-
-        const questions = data.questions.slice(0, 5).map(question => {
-          const options = Array.isArray(question.options) ? question.options : [];
-          const correctIndex = Number(question.correctIndex);
-
-          if (
-            typeof question.question !== "string" ||
-            options.length !== 4 ||
-            !options.every(option => typeof option === "string") ||
-            !Number.isInteger(correctIndex) ||
-            correctIndex < 0 ||
-            correctIndex > 3
-          ) {
-            throw new Error("The AI returned an invalid quiz format. Please try again.");
-          }
-
-          return {
-            question: question.question,
-            options,
-            correctIndex,
-            explanation: typeof question.explanation === "string" ? question.explanation : ""
-          };
-        });
-
-        if (questions.length !== 5) {
-          throw new Error("The AI didn’t return all 5 questions. Please try again.");
-        }
-
-        return questions;
-      }
-
-      async function requestQuiz(text, apiKey) {
-        const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            "Authorization": `Bearer ${apiKey}`,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            model: MODEL,
-            temperature: 0.3,
-            max_tokens: 1800,
-            response_format: { type: "json_object" },
-            messages: [
-              {
-                role: "system",
-                content:
-                  "Create exactly 5 useful multiple-choice questions using only the supplied study material. " +
-                  "Each question must have exactly 4 options and one correct answer. " +
-                  "Return valid JSON only, in this shape: " +
-                  '{"questions":[{"question":"...","options":["...","...","...","..."],"correctIndex":0,"explanation":"..."}]}. ' +
-                  "correctIndex is zero-based."
-              },
-              {
-                role: "user",
-                content: `Create the quiz from this study material:\n\n${text}`
-              }
-            ]
-          })
-        });
-
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok) {
-          const message = result.error && result.error.message
-            ? result.error.message
-            : `Groq request failed (${response.status}).`;
-          throw new Error(message);
-        }
-
-        const content = result.choices?.[0]?.message?.content;
-        if (!content) throw new Error("Groq returned an empty response.");
-        return normalizeQuiz(parseModelJson(content));
-      }
-
-      function renderQuiz(questions) {
-        quizContainer.replaceChildren();
-
-        questions.forEach((question, questionIndex) => {
-          const section = document.createElement("section");
-          section.className = "quiz-question";
-
-          const heading = document.createElement("h3");
-          heading.textContent = `${questionIndex + 1}. ${question.question}`;
-          section.appendChild(heading);
-
-          question.options.forEach((option, optionIndex) => {
-            const label = document.createElement("label");
-            label.className = "option";
-
-            const radio = document.createElement("input");
-            radio.type = "radio";
-            radio.name = `question-${questionIndex}`;
-            radio.value = String(optionIndex);
-
-            const text = document.createElement("span");
-            text.textContent = option;
-
-            label.append(radio, text);
-            section.appendChild(label);
-          });
-
-          const feedback = document.createElement("p");
-          feedback.className = "feedback";
-          feedback.dataset.feedback = String(questionIndex);
-          section.appendChild(feedback);
-
-          quizContainer.appendChild(section);
-        });
-
-        scoreDisplay.textContent = "";
-        quizCard.classList.remove("hidden");
-      }
-
-      generateButton.addEventListener("click", async () => {
-        const apiKey = keyInput.value.trim();
-
-        if (!apiKey) {
-          setStatus("Enter your Groq API key first.", "error");
-          keyInput.focus();
-          return;
-        }
-
-        if (!selectedFile) {
-          setStatus("Choose a .txt or .pdf file first.", "error");
-          return;
-        }
-
-        generateButton.disabled = true;
-        generateButton.textContent = "Working…";
-        setStatus("Reading your study material…");
-        quizCard.classList.add("hidden");
-
-        try {
-          let text = (await extractText(selectedFile)).trim();
-          if (!text) {
-            throw new Error("No readable text was found in that file.");
-          }
-
-          if (text.length > MAX_TEXT_CHARS) {
-            text = text.slice(0, MAX_TEXT_CHARS);
-            setStatus("Using the first part of the document to create your quiz…");
-          } else {
-            setStatus("Generating your quiz…");
-          }
-
-          currentQuiz = await requestQuiz(text, apiKey);
-          renderQuiz(currentQuiz);
-          setStatus("Quiz ready. Good luck!", "success");
-          quizCard.scrollIntoView({ behavior: "smooth", block: "start" });
-        } catch (error) {
-          setStatus(error.message || "Something went wrong. Please try again.", "error");
-        } finally {
-          generateButton.disabled = false;
-          generateButton.textContent = "Generate Quiz";
-        }
-      });
-
-      checkButton.addEventListener("click", () => {
-        if (!currentQuiz.length) return;
-
-        let correctCount = 0;
-
-        currentQuiz.forEach((question, index) => {
-          const selected = document.querySelector(`input[name="question-${index}"]:checked`);
-          const feedback = document.querySelector(`[data-feedback="${index}"]`);
-
-          if (!selected) {
-            feedback.className = "feedback";
-            feedback.textContent = "Choose an answer to see the result.";
-            return;
-          }
-
-          const isCorrect = Number(selected.value) === question.correctIndex;
-          if (isCorrect) correctCount++;
-
-          feedback.className = `feedback ${isCorrect ? "correct" : "incorrect"}`;
-          const answerText = question.options[question.correctIndex];
-          feedback.textContent =
-            `${isCorrect ? "Correct!" : `Not quite. Correct answer: ${answerText}.`}` +
-            (question.explanation ? ` ${question.explanation}` : "");
-        });
-
-        scoreDisplay.textContent = `Score: ${correctCount} / ${currentQuiz.length}`;
-      });
-    })();
-  </script>
+  document.querySelectorAll(".tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(item => item.setAttribute("aria-selected", String(item === tab)));
+      document.querySelectorAll(".panel").forEach(panel => panel.hidden = panel.id !== tab.getAttribute("aria-controls"));
+    });
+  });
+})();
+</script>
 </body>
 </html>
-```
